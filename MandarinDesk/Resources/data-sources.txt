@@ -1,0 +1,94 @@
+== Data Sources for deck.json ==
+
+Generated: 2026-12-03
+Generator: generate_deck.py (this directory)
+Output: deck.json — 1000 cards, SUBTLEX-CH frequency rank order
+
+--------------------------------------------------------------------------------
+1. SUBTLEX-CH  (frequency source)
+--------------------------------------------------------------------------------
+Name:    SUBTLEX_CH_131210_CE.utf8
+Archive: freq.zip  (provided as /tmp/mandarin-card-1203/freq.zip)
+
+Citation:
+  Cai, Q., & Brysbaert, M. (2010). SUBTLEX-CH: Chinese Word and Character
+  Frequencies Based on Film Subtitles. PLoS ONE, 5(6), e10729.
+  https://doi.org/10.1371/journal.pone.0010729
+
+Source:  Centre for Reading Research, Ghent University
+  http://crr.ugent.be/programs-data/subtitle-frequencies/subtlex-ch
+
+Columns used: Word, Length, Pinyin, Dominant.PoS, All.PoS, All.PoS.Freq,
+              Eng.Tran.
+
+Modifications:
+  - Top 1000 rows by existing frequency rank (rank 1 = highest subtitle
+    occurrence count).
+  - Pinyin and Dominant.PoS used to select the dominant reading for
+    polyphonic characters.
+  - Eng.Tran. used as a fallback meaning when the word is absent from
+    CC-CEDICT and as a tiebreaker for disambiguation.
+  - Rows where Eng.Tran. is '#' (no translation): meaning composed from
+    individual character lookups in CC-CEDICT.
+
+--------------------------------------------------------------------------------
+2. CC-CEDICT  (dictionary source)
+--------------------------------------------------------------------------------
+Name:    CC-CEDICT
+Archive: dict.gz  (provided as /tmp/mandarin-card-1203/dict.gz)
+Version: 1.0  (125 496 entries)
+Date:    2026-12-02T03:17:50Z
+Publisher: MDBG  (https://www.mdbg.net/chinese/dictionary?page=cc-cedict)
+Wiki:    https://cc-cedict.org/wiki/
+
+Referenced works:
+  CEDICT — Copyright (C) 1997, 1998 Paul Andrew Denisowski
+
+License:
+  Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+Columns / fields used: Traditional hanzi, Simplified hanzi, Pinyin (numbered),
+  English definitions.
+
+Modifications:
+  - Looked up each of the 1000 SUBTLEX-CH words by simplified hanzi.
+  - For polyphonic words, the CEDICT entry matching the SUBTLEX dominant
+    part-of-speech was selected using definition-keyword heuristics;
+    surname entries (CEDICT convention: uppercase first letter in pinyin)
+    and pure "(bound form)" entries were deprioritised.
+  - Numbered pinyin (e.g. "wo3") converted to Unicode tone-marked form
+    (e.g. "wǒ") using standard vowel-placement rules; "u:" normalised to ü.
+  - CL: (classifier cross-reference) annotations stripped from the brief
+    'meaning' field; retained in 'details'.
+  - Definitions truncated to ≤200 chars (meaning) / ≤400 chars (details).
+
+--------------------------------------------------------------------------------
+Deck schema
+--------------------------------------------------------------------------------
+  rank       int   — SUBTLEX-CH frequency rank (1 = most frequent)
+  hanzi      str   — simplified Chinese
+  traditional str  — traditional Chinese (identical to hanzi when unchanged)
+  pinyin     str   — Unicode tone-marked pinyin, space-separated syllables
+  meaning    str   — concise English gloss (≤200 chars, no CL: refs)
+  details    str   — "[part of speech] full definition" (≤400 chars)
+
+Licence note: deck.json is a derivative of CC-CEDICT and therefore also
+released under CC BY-SA 4.0.  Any redistribution must attribute MDBG /
+CC-CEDICT and retain the same licence.
+
+
+--------------------------------------------------------------------------------
+3. homophone_map.json  (in-app homophone lookup)
+--------------------------------------------------------------------------------
+Derived from: CC-CEDICT (see §2 above)
+Generator:    Tools/generate_homophone_map.py
+Date:         2026-12-03
+
+Content: compact JSON mapping Chinese hanzi (simplified and traditional) to
+  their tone-marked pinyin readings, scoped to the 1000 deck target words and
+  all CC-CEDICT entries sharing the same base syllables (potential homophones
+  and near-misses).  Used by the speech-recognition classifier to distinguish
+  "Same sound, different characters" from "Different reading" etc.
+
+Licence: derivative of CC-CEDICT → CC BY-SA 4.0 (same as deck.json above).
